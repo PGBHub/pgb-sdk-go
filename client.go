@@ -52,8 +52,8 @@ type Client struct {
 	Auth *AuthClient
 	// Actions invokes and manages Actions and their effects.
 	Actions *ActionsClient
-	// Storage covers file/media download (upload/list/delete are not yet
-	// exposed in the Go SDK -- tracked as follow-up breadth work).
+	// Storage covers file/media download, signed URLs and bucket
+	// visibility (see storage.go).
 	Storage *StorageClient
 	// Functions covers deploy/delete/invoke/list of serverless cloud functions.
 	Functions *FunctionsClient
@@ -1053,9 +1053,10 @@ type MediaTransformOptions struct {
 	Fit    string
 }
 
-// StorageClient covers file/media download (client.Storage). Upload/
-// list/delete are not yet exposed in the Go SDK -- tracked as follow-up
-// breadth work, matching the TS SDK's existing coverage.
+// StorageClient (client.Storage) covers file/media download, signed URLs
+// and private buckets (CreateSignedURL, UploadToSignedURL, CreateBucket,
+// SetBucketVisibility in storage.go). GetFile with a publishable key does
+// not read objects in a private bucket.
 type StorageClient struct {
 	client *Client
 }

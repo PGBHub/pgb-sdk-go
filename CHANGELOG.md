@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+**New**
+- Storage: private buckets and signed URLs. `client.Storage.CreateSignedURL(ctx, bucket, path, *SignedURLOptions{Method, ExpiresIn, ContentType})` mints a GET or PUT URL for one object (`POST /storage/sign`, secret key). `UploadToSignedURL(ctx, url, body, contentType)` uploads to a signed PUT URL without an API key. `CreateBucket(ctx, name, *CreateBucketOptions{Visibility})` creates a public (default) or private bucket. `SetBucketVisibility(ctx, name, visibility, *SetBucketVisibilityOptions{ConfirmPublic})` changes it; going public returns `ErrConfirmPublicRequired` unless `ConfirmPublic` is set.
+- Types: `BucketVisibility` (`BucketPublic`, `BucketPrivate`), `SignedURL`, `SignedUploadResult`, `Bucket`, `BucketVisibilityChange`.
+- README: a private bucket's objects need the secret key or a signed URL; their public URLs answer 404.
+
 ## 0.1.0 (unreleased)
 
 First release; not yet published.

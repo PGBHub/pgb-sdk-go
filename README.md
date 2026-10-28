@@ -131,6 +131,42 @@ if pgbhub.IsMailProviderUnavailable(err) {
 
 Sending needs the project's **secret key**. `ReplyTo` is a single address: line breaks, commas and semicolons are refused with a 400. `MessageID` identifies the sent message (on an older server it is filled from `MailID`). Sends are never retried.
 
+## Storage: private buckets and signed URLs
+
+Buckets are **public** by default. A **private** bucket's objects are readable only with the project's
+**secret** key (`pgb_sec_...`), by project members in the console, or through a signed URL. Publishable keys
+(`pgb_pub_...`) never read private objects, and a private object's public URL answers 404 to anyone without
+the secret key: hand out a signed URL instead.
+
+These calls need the secret key, so make them on a server:
+
+```go
+client := pgbhub.NewClient(pgbhub.Config{ProjectID: "my-project", APIKey: os.Getenv("PGB_SECRET_KEY")})
+
+// Visibility defaults to public.
+client.Storage.CreateBucket(ctx, "receipts", &pgbhub.CreateBucketOptions{Visibility: pgbhub.BucketPrivate})
+
+// A 15-minute download link for one object (at most 24 hours for GET).
+link, err := client.Storage.CreateSignedURL(ctx, "receipts", "2026/inv-1.pdf", &pgbhub.SignedURLOptions{ExpiresIn: 15 * time.Minute})
+
+// An upload link (at most 1 hour). With ContentType, the upload must use exactly that type.
+put, err := client.Storage.CreateSignedURL(ctx, "receipts", "2026/inv-2.pdf",
+	&pgbhub.SignedURLOptions{Method: "PUT", ContentType: "application/pdf"})
+res, err := client.Storage.UploadToSignedURL(ctx, put.URL, bytes.NewReader(pdf), "application/pdf") // no API key: the URL is the credential
+
+client.Storage.SetBucketVisibility(ctx, "receipts", pgbhub.BucketPrivate, nil)
+client.Storage.SetBucketVisibility(ctx, "assets", pgbhub.BucketPublic,
+	&pgbhub.SetBucketVisibilityOptions{ConfirmPublic: true}) // ErrConfirmPublicRequired without it
+```
+
+- `CreateSignedURL` calls `POST /storage/sign` on the project's address (`ProjectID` or a
+  `https://<slug>.pgbhub.app` endpoint). `CreateBucket` and `SetBucketVisibility` address the project by
+  `ProjectID`, or by the slug in that endpoint.
+- Anyone holding a signed URL can use it until it expires. A GET URL also answers HEAD.
+- Without a bound `ContentType`, a signed PUT refuses HTML, SVG, XML and JavaScript (415).
+- Making a bucket private takes effect within seconds, but copies a browser or the CDN already fetched are not
+  recalled.
+
 ## License
 
 MIT © [PGBHub](https://github.com/PGBHub)
