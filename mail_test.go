@@ -20,7 +20,7 @@ func TestMailSendSendsReplyTo(t *testing.T) {
 			t.Errorf("missing auth header")
 		}
 		got = decodeBody(t, r)
-		respond(w, 200, `{"success":true,"message_id":"m1","mail_id":"m1","provider":"ses","status":"sent"}`)
+		respond(w, 200, `{"success":true,"message_id":"m1","mail_id":"m1","provider":"pgbmail","status":"sent"}`)
 	}, Config{})
 	res, err := c.Mail.Send(context.Background(), SendMailOptions{To: "a@b.co", Subject: "Hi", Text: "Body", ReplyTo: "support@acme.dev"})
 	if err != nil {
@@ -32,7 +32,7 @@ func TestMailSendSendsReplyTo(t *testing.T) {
 	if _, ok := got["replyTo"]; ok {
 		t.Fatal("replyTo must not be sent")
 	}
-	if res.MessageID != "m1" || !res.Success || res.Provider != "ses" {
+	if res.MessageID != "m1" || !res.Success || res.Provider != "pgbmail" {
 		t.Fatalf("result: %+v", res)
 	}
 }
