@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Mail: `Text` is optional when `HTML` is set (the platform accepts either); `Status` is `"sent"` or `"queued"`.
+- Storage: private buckets and signed URLs (`CreateSignedURL`, `UploadToSignedURL`, `CreateBucket`, `SetBucketVisibility`); a private bucket's objects need the secret key or a signed URL.
+
 ## 0.2.0 (unreleased)
 
 **New**

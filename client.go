@@ -1848,7 +1848,7 @@ type MailClient struct {
 	client *Client
 }
 
-// SendMailOptions is one email. To, Subject and Text are required.
+// SendMailOptions is one email. To and Subject are required, plus Text, HTML or both.
 type SendMailOptions struct {
 	To      string
 	Subject string
@@ -1875,11 +1875,15 @@ type MailSendResult struct {
 	Status   string `json:"status"`
 }
 
-// Send sends one email. A failure is an *APIError; with no mail provider
+// Send sends one email. Status in the result is "sent", or "queued" when the
+// message was accepted but not yet delivered. A failure is an *APIError; with no mail provider
 // configured it has StatusCode 503 and Code ErrCodeMailProviderUnavailable
 // (see IsMailProviderUnavailable). Sends are never retried.
 func (m *MailClient) Send(ctx context.Context, opts SendMailOptions) (*MailSendResult, error) {
-	body := map[string]any{"to": opts.To, "subject": opts.Subject, "text": opts.Text}
+	body := map[string]any{"to": opts.To, "subject": opts.Subject}
+	if opts.Text != "" {
+		body["text"] = opts.Text
+	}
 	if opts.HTML != "" {
 		body["html"] = opts.HTML
 	}
